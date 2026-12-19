@@ -1,19 +1,20 @@
 import os
-for source in os.listdir(os.environ.get('MAKEFUN_INPUT_DIR', '/input')):
-  rows = [[int(n) if n < '<' else n == '<' for n in line.split()] for line in open(os.environ.get('MAKEFUN_INPUT_DIR', '/input') + '/' + source)]
-  def solve(rows):
-    for r, d, n, i, j in rows[rows[0][0]+2:]:
-      if n == (rows[i][j-1] < rows[r][d-1]) and rows[r][d-1] * rows[i][j-1]:
+
+def solve(rows = [[0] + [int(n) if n < '<' else n == '<' for n in line.split()] for line in open(os.environ.get("MAKEFUN_INPUT_DIR", '/input') + '/' + os.listdir(os.environ.get("MAKEFUN_INPUT_DIR", '/input'))[0])]):
+  for n, i, j, n, key, value in rows[len(rows[1]) + 1:]:
+    if n == (rows[key][value]<rows[i][j]) and rows[i][j] and rows[key][value]:
+      return
+  for key in range(1, len(rows[1])):
+    for value in range(1, len(rows[1])):
+      if not rows[key][value]:
+        for n in range(1, len(rows[1])):
+          if n not in rows[key] + [rows[key][value] for key in range(1, len(rows[1]))]:
+            rows[key][value] = n
+            solve(rows)
+        rows[key][value] = 0
         return
-    for row in rows[1:rows[0][0]+1]:
-      for j in range(1, rows[0][0]+1):
-        if not row[j-1]:
-          for n in range(1, rows[0][0]+1):
-            if n not in row+[row[j-1] for row in rows[1:rows[0][0]+1]]:
-              row[j-1] = n
-              solve(rows)
-          row[j-1] = 0
-          return
-    print(*sum(rows[1:rows[0][0]+1], []), file = open(os.environ.get('MAKEFUN_OUTPUT_DIR', '/output') + '/' + source[:-2]+'out', 'w'))
-    exit()
-  solve(rows)
+  for key in range(1, len(rows[1])):
+    for value in range(1, len(rows[1])):
+      print(rows[key][value], file = open(os.environ.get("MAKEFUN_OUTPUT_DIR", '/output') + '/' + os.listdir(os.environ.get("MAKEFUN_INPUT_DIR", '/input'))[0][:-2] + 'out', 'a'))
+  exit()
+solve()
